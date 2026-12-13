@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Takto Password</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #1C1C1E;
+    --surface-2: #2C2C2E;
+    --text: #FFFFFF;
+    --text-muted: #8E8E93;
+    --accent: #0A84FF;
+    --danger: #FF3B30;
+    --sun: #FFC107;
+    --switch-off: #39393D;
+    --transition: 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  [data-theme="light"] {
+    --bg: #F2F2F7;
+    --surface: #FFFFFF;
+    --surface-2: #E5E5EA;
+    --text: #000000;
+    --text-muted: #8E8E93;
+    --switch-off: #D1D1D6;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    transition: background var(--transition);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 50px 20px 30px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ---------- HEADER ---------- */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--transition);
+  }
+  .icon-btn {
+    background: transparent;
+    border: none;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: color var(--transition), transform 450ms cubic-bezier(0.4, 0, 0.2, 1), background 200ms;
+  }
+  .icon-btn:hover { background: rgba(128,128,128,0.15); }
+  .theme-btn {
+    color: var(--sun);
+  }
+
+  /* ---------- PASSWORD BOX ---------- */
+  .password-box {
+    margin-top: 15px;
+    width: 100%;
+    min-height: 90px;
+    background: var(--surface);
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--transition), transform 120ms;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+  }
+  .password-box:active { transform: scale(0.99); }
+  .password-text {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    word-break: break-all;
+    text-align: center;
+    line-height: 1.2;
+    transition: color var(--transition);
+  }
+
+  /* ---------- SETTINGS ---------- */
+  .settings {
+    margin-top: 15px;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    transition: background var(--transition);
+  }
+  .slider-label {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    transition: color var(--transition);
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Custom range */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    outline: none;
+    background:
+      linear-gradient(var(--accent), var(--accent)) 0 center / calc(10px + (100% - 20px) * var(--pct, 0)) 4px no-repeat,
+      linear-gradient(var(--surface-2), var(--surface-2)) 0 center / 100% 4px no-repeat;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    background: transparent; height: 20px; border: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    cursor: pointer;
+    margin-top: 0;
+    transition: transform 120ms;
+  }
+  input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
+  input[type="range"]::-moz-range-track {
+    background: transparent; height: 20px; border: none;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px; height: 20px;
+    border: none; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    cursor: pointer;
+  }
+
+  .stepper {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .step-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), transform 100ms;
+  }
+  .step-btn:active { transform: scale(0.92); }
+  .step-btn.plus {
+    background: var(--accent);
+    color: #fff;
+  }
+  .step-btn.minus {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .toggle-row span.label {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color var(--transition);
+    line-height: 1.3;
+  }
+
+  /* Custom switch */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 51px;
+    height: 31px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .track {
+    position: absolute;
+    inset: 0;
+    background: var(--switch-off);
+    border-radius: 31px;
+    cursor: pointer;
+    transition: background 300ms;
+  }
+  .switch .track::before {
+    content: '';
+    position: absolute;
+    width: 27px;
+    height: 27px;
+    left: 2px;
+    top: 2px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track::before { transform: translateX(20px); }
+
+  /* ---------- GENERATE ---------- */
+  .generate-row {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+  }
+  .generate-btn {
+    width: 160px;
+    height: 60px;
+    border: none;
+    border-radius: 30px;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 120ms, filter 150ms;
+    box-shadow: 0 4px 14px rgba(10, 132, 255, 0.35);
+  }
+  .generate-btn:hover { filter: brightness(1.08); }
+  .generate-btn:active { transform: scale(0.96); }
+  #syncIcon {
+    transition: transform 350ms cubic-bezier(0.2, 0.8, 0.3, 1);
+    display: block;
+  }
+
+  .hint {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ---------- SNACKBAR ---------- */
+  .snackbar {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 30px);
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 20px;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms, transform 260ms;
+    max-width: calc(100vw - 40px);
+    z-index: 1000;
+  }
+  .snackbar.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ---------- ABOUT MODAL ---------- */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms;
+    z-index: 2000;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal {
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(12px) scale(0.98);
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+  .modal h2 {
+    color: var(--accent);
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 16px;
+  }
+  .modal .about-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: var(--text);
+  }
+  .modal p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0 0 10px;
+    color: var(--text);
+  }
+  .modal hr {
+    border: none;
+    border-top: 1px solid var(--surface-2);
+    margin: 14px 0;
+  }
+  .modal .author {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 0 4px;
+  }
+  .modal .version {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+  }
+  .close-btn {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 180ms;
+  }
+  .close-btn:hover { background: rgba(10, 132, 255, 0.12); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <h1 class="title" id="titleEl">Takto Password</h1>
+      <button class="icon-btn" id="aboutBtn" aria-label="О приложении">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+      </button>
+    </div>
+    <button class="icon-btn theme-btn" id="themeBtn" aria-label="Переключить тему">
+      <span id="themeIcon"></span>
+    </button>
+  </div>
+
+  <!-- PASSWORD -->
+  <button class="password-box" id="passwordBox" aria-label="Скопировать пароль">
+    <span class="password-text" id="passwordText">—</span>
+  </button>
+
+  <!-- SETTINGS -->
+  <div class="settings">
+    <div class="slider-label" id="sliderLabel">Длина пароля: 6</div>
+    <div class="slider-row">
+      <input type="range" id="lengthSlider" min="6" max="16" step="1" value="6">
+      <div class="stepper">
+        <button class="step-btn minus" id="minusBtn" aria-label="Уменьшить длину">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+        <button class="step-btn plus" id="plusBtn" aria-label="Увеличить длину">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <span class="label">Прописные буквы (A-Z)</span>
+      <label class="switch">
+        <input type="checkbox" id="upperSwitch" checked>
+        <span class="track"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span class="label">Строчные буквы (a-z)</span>
+      <label class="switch">
+        <input type="checkbox" id="lowerSwitch" checked>
+        <span class="track"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span class="label">Цифры (0-9)</span>
+      <label class="switch">
+        <input type="checkbox" id="digitsSwitch" checked>
+        <span class="track"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span class="label">Специальные символы (@#$)</span>
+      <label class="switch">
+        <input type="checkbox" id="symbolsSwitch" checked>
+        <span class="track"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- GENERATE -->
+  <div class="generate-row">
+    <button class="generate-btn" id="generateBtn" aria-label="Сгенерировать пароль">
+      <svg id="syncIcon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/>
+        <polyline points="1 20 1 14 7 14"/>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+      </svg>
+    </button>
+  </div>
+
+  <p class="hint">Нажмите на пароль, чтобы скопировать</p>
+</div>
+
+<!-- SNACKBAR -->
+<div class="snackbar" id="snackbar" role="status"></div>
+
+<!-- ABOUT MODAL -->
+<div class="modal-overlay" id="aboutModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutHeading">
+    <h2 id="aboutHeading">О приложении</h2>
+    <p class="about-title">Takto Password</p>
+    <p>Всем привет, перед вами генератор паролей. Он помогает создавать сложные и безопасные комбинации из букв, цифр и специальных символов, которые практически невозможно подобрать злоумышленникам.</p>
+    <p>Используйте его для защиты аккаунтов в соцсетях, почты, банковских приложений и других сервисов. Пароль можно скопировать одним касанием и сразу вставить в нужное Вам поле.</p>
+    <hr>
+    <p class="author">Автор: Осипов Олег</p>
+    <p class="version">Версия 1.0</p>
+    <div class="modal-actions">
+      <button class="close-btn" id="closeAboutBtn">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- CONSTANTS ---------- */
+  const UPPER   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const LOWER   = 'abcdefghijklmnopqrstuvwxyz';
+  const DIGITS  = '0123456789';
+  const SYMBOLS = '!@#$%^&*()-_=+[]{}|;:,.<>?';
+  const ANIM_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()';
+
+  const MIN_LEN = 6;
+  const MAX_LEN = 16;
+
+  /* ---------- STATE ---------- */
+  const state = {
+    length: 6,
+    upper: true,
+    lower: true,
+    digits: true,
+    symbols: true,
+    theme: 'dark'
+  };
+
+  /* ---------- ELEMENTS ---------- */
+  const $ = (id) => document.getElementById(id);
+  const passwordText   = $('passwordText');
+  const passwordBox    = $('passwordBox');
+  const slider         = $('lengthSlider');
+  const sliderLabel    = $('sliderLabel');
+  const plusBtn        = $('plusBtn');
+  const minusBtn       = $('minusBtn');
+  const upperSwitch    = $('upperSwitch');
+  const lowerSwitch    = $('lowerSwitch');
+  const digitsSwitch   = $('digitsSwitch');
+  const symbolsSwitch  = $('symbolsSwitch');
+  const themeBtn       = $('themeBtn');
+  const themeIcon      = $('themeIcon');
+  const generateBtn    = $('generateBtn');
+  const syncIcon       = $('syncIcon');
+  const snackbar       = $('snackbar');
+  const aboutBtn       = $('aboutBtn');
+  const aboutModal     = $('aboutModal');
+  const closeAboutBtn  = $('closeAboutBtn');
+  const titleEl        = $('titleEl');
+
+  /* ---------- ICONS ---------- */
+  const MOON_SVG = `
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>`;
+  const SUN_SVG = `
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <line x1="12" y1="2" x2="12" y2="4"/>
+      <line x1="12" y1="20" x2="12" y2="22"/>
+      <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/>
+      <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/>
+      <line x1="2" y1="12" x2="4" y2="12"/>
+      <line x1="20" y1="12" x2="22" y2="12"/>
+      <line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/>
+      <line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/>
+    </svg>`;
+
+  /* ---------- PASSWORD GENERATION ---------- */
+  function buildPool() {
+    let pool = '';
+    if (state.upper)   pool += UPPER;
+    if (state.lower)   pool += LOWER;
+    if (state.digits)  pool += DIGITS;
+    if (state.symbols) pool += SYMBOLS;
+    return pool;
+  }
+
+  function randomInt(max) {
+    // Умеренное отклонение (rejection sampling) — устраняет modulo bias
+    const limit = Math.floor(0xFFFFFFFF / max) * max;
+    const buf = new Uint32Array(1);
+    let v;
+    do {
+      crypto.getRandomValues(buf);
+      v = buf[0];
+    } while (v >= limit);
+    return v % max;
+  }
+
+  function generateSecurePassword(length) {
+    const pool = buildPool();
+    if (!pool) return 'Выберите настройки';
+    let out = '';
+    for (let i = 0; i < length; i++) {
+      out += pool[randomInt(pool.length)];
+    }
+    return out;
+  }
+
+  /* ---------- UI UPDATE ---------- */
+  function updateSliderFill() {
+    const pct = (state.length - MIN_LEN) / (MAX_LEN - MIN_LEN);
+    slider.style.setProperty('--pct', pct);
+  }
+
+  function refreshPassword() {
+    passwordText.textContent = generateSecurePassword(state.length);
+  }
+
+  function syncFromState() {
+    slider.value = state.length;
+    sliderLabel.textContent = 'Длина пароля: ' + state.length;
+    upperSwitch.checked   = state.upper;
+    lowerSwitch.checked   = state.lower;
+    digitsSwitch.checked  = state.digits;
+    symbolsSwitch.checked = state.symbols;
+    updateSliderFill();
+    refreshPassword();
+  }
+
+  /* ---------- SNACKBAR ---------- */
+  let snackTimer = null;
+  function showSnackbar(message, success = true) {
+    snackbar.textContent = message;
+    snackbar.style.background = success ? 'var(--accent)' : 'var(--danger)';
+    // Force reflow для повторной анимации
+    void snackbar.offsetWidth;
+    snackbar.classList.add('show');
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(() => snackbar.classList.remove('show'), 2200);
+  }
+
+  /* ---------- COPY ---------- */
+  async function copyPassword() {
+    const text = passwordText.textContent;
+    if (!text || text === 'Выберите настройки') return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showSnackbar('Пароль скопирован в буфер!', true);
+    } catch (err) {
+      showSnackbar('Не удалось скопировать', false);
+    }
+  }
+
+  /* ---------- SETTINGS CHANGE ---------- */
+  function onSettingsChange() {
+    state.length  = parseInt(slider.value, 10);
+    state.upper   = upperSwitch.checked;
+    state.lower   = lowerSwitch.checked;
+    state.digits  = digitsSwitch.checked;
+    state.symbols = symbolsSwitch.checked;
+
+    sliderLabel.textContent = 'Длина пароля: ' + state.length;
+    updateSliderFill();
+    refreshPassword();
+  }
+
+  function changeLength(delta) {
+    const next = state.length + delta;
+    if (next < MIN_LEN || next > MAX_LEN) return;
+    state.length = next;
+    syncFromState();
+  }
+
+  /* ---------- GENERATE ANIMATION ---------- */
+  let syncRotation = 0;
+  let generating = false;
+
+  async function generateClick() {
+    if (generating) return;
+    generating = true;
+
+    syncRotation += 360;
+    syncIcon.style.transform = `rotate(${syncRotation}deg)`;
+
+    const len = state.length;
+    for (let i = 0; i < 5; i++) {
+      let s = '';
+      for (let j = 0; j < len; j++) {
+        s += ANIM_CHARS[Math.floor(Math.random() * ANIM_CHARS.length)];
+      }
+      passwordText.textContent = s;
+      await new Promise(r => setTimeout(r, 40));
+    }
+
+    refreshPassword();
+    generating = false;
+  }
+
+  /* ---------- THEME ---------- */
+  let themeRotation = 0;
+  function applyTheme() {
+    document.documentElement.dataset.theme = state.theme;
+    themeIcon.innerHTML = state.theme === 'dark' ? MOON_SVG : SUN_SVG;
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    themeRotation += 180;
+    themeBtn.style.transform = `rotate(${themeRotation}deg)`;
+    applyTheme();
+  }
+
+  /* ---------- ABOUT MODAL ---------- */
+  function openAbout() {
+    aboutModal.classList.add('open');
+  }
+  function closeAbout() {
+    aboutModal.classList.remove('open');
+  }
+
+  /* ---------- EVENT WIRING ---------- */
+  slider.addEventListener('input', onSettingsChange);
+  upperSwitch.addEventListener('change', onSettingsChange);
+  lowerSwitch.addEventListener('change', onSettingsChange);
+  digitsSwitch.addEventListener('change', onSettingsChange);
+  symbolsSwitch.addEventListener('change', onSettingsChange);
+
+  plusBtn.addEventListener('click', () => changeLength(1));
+  minusBtn.addEventListener('click', () => changeLength(-1));
+
+  passwordBox.addEventListener('click', copyPassword);
+  generateBtn.addEventListener('click', generateClick);
+  themeBtn.addEventListener('click', toggleTheme);
+
+  aboutBtn.addEventListener('click', openAbout);
+  closeAboutBtn.addEventListener('click', closeAbout);
+  aboutModal.addEventListener('click', (e) => {
+    if (e.target === aboutModal) closeAbout();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && aboutModal.classList.contains('open')) closeAbout();
+  });
+
+  titleEl.addEventListener('click', () => {
+    showSnackbar('Название приложения скопировано!', true);
+  });
+
+  /* ---------- INIT ---------- */
+  applyTheme();
+  syncFromState();
+})();
+</script>
+
+</body>
+</html>
